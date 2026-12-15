@@ -15,7 +15,7 @@ El repositorio ya incluye el flujo automático en `.github/workflows/build-apk.y
 3. **Descarga e instala el APK**
    - Cuando termine con palomita verde (tarda aprox. 2–3 minutos), entra a la ejecución.
    - Baja hasta la sección **Artifacts** y descarga **`Cronicas-de-Hogwarts-APK`**.
-   - Descomprime el ZIP para sacar `app-debug.apk`, pásalo a tu celular Android y ábrelo para instalarlo.
+   - Descomprime el ZIP para sacar `Cronicas-de-Hogwarts-firmado.apk` (o `app-debug.apk`), pásalo a tu celular Android y ábrelo para instalarlo.
 
 ---
 

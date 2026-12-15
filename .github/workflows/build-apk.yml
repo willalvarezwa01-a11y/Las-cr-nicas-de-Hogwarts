@@ -1,4 +1,3 @@
-
 name: Compilar APK Android (Crónicas de Hogwarts)
 
 on:
@@ -31,7 +30,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      # CORREGIDO: versión nueva sin instalar el paquete obsoleto tools
+      # Versión nueva sin instalar el paquete obsoleto tools
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v4.0.2
         with:
@@ -98,18 +97,11 @@ jobs:
 
             fs.writeFileSync(
               bgXml,
-              `<?xml version="1.0" encoding="utf-8"?>
-              <resources>
-                <color name="ic_launcher_background">#0c101d</color>
-              </resources>`
+              `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_background">#0c101d</color>\n</resources>\n`
             );
 
             const adaptive =
-              `<?xml version="1.0" encoding="utf-8"?>
-              <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-                <background android:drawable="@color/ic_launcher_background"/>
-                <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-              </adaptive-icon>`;
+              `<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n  <background android:drawable="@color/ic_launcher_background"/>\n  <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n`;
 
             const anydpi = path.join(
               resDir,
@@ -132,7 +124,7 @@ jobs:
           npx cap sync android
 
       - name: Aceptar licencias Android
-        run: yes | sdkmanager --licenses || true
+        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
 
       - name: Compilar APK con Gradle
         working-directory: android
@@ -140,21 +132,67 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Verificar APK generado
+      - name: Firmar y verificar APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          SIGNED_APK="android/app/build/outputs/apk/debug/Cronicas-de-Hogwarts-firmado.apk"
 
           if [ ! -f "$APK" ]; then
-            echo "ERROR: No se genero el APK"
+            echo "ERROR: No se generó el APK"
             exit 1
           fi
 
-          ls -lh "$APK"
+          KEYSTORE_PATH="/tmp/hogwarts-release.jks"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_PATH"
+            ALIAS="${KEY_ALIAS:-hogwarts}"
+            STORE_PASS="${KEYSTORE_PASS}"
+            K_PASS="${KEY_PASS:-$STORE_PASS}"
+          else
+            ALIAS="cronicas_hogwarts"
+            STORE_PASS="HogwartsPixel2026!"
+            K_PASS="$STORE_PASS"
+            rm -f "$KEYSTORE_PATH"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -alias "$ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$STORE_PASS" \
+              -keypass "$K_PASS" \
+              -dname "CN=Cronicas de Hogwarts, OU=Hogwarts, O=PixelRPG, L=Hogsmeade, ST=Scotland, C=MX"
+          fi
+
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER=$(find "$SDK_DIR/build-tools" -name "apksigner" 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ]; then
+            "$APKSIGNER" sign \
+              --ks "$KEYSTORE_PATH" \
+              --ks-key-alias "$ALIAS" \
+              --ks-pass "pass:$STORE_PASS" \
+              --key-pass "pass:$K_PASS" \
+              --out "$SIGNED_APK" \
+              "$APK"
+            "$APKSIGNER" verify --verbose "$SIGNED_APK"
+          else
+            echo "apksigner no encontrado; se conserva app-debug.apk ya firmado por Gradle"
+            cp "$APK" "$SIGNED_APK"
+          fi
+
+          ls -lh "$APK" "$SIGNED_APK"
 
       - name: Subir APK descargable
         uses: actions/upload-artifact@v4
         with:
           name: Cronicas-de-Hogwarts-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/debug/Cronicas-de-Hogwarts-firmado.apk
           if-no-files-found: error
           retention-days: 30
