@@ -22,7 +22,7 @@ El repositorio ya incluye el flujo automático en `.github/workflows/build-apk.y
 ## Opción alternativa (sin GitHub): Android Studio en PC
 Si prefieres compilar en tu propia PC con **Node.js 24+** y **Android Studio**:
 ```bash
-npm install
+npm install --legacy-peer-deps
 npm run build
 npx cap add android
 npx cap sync android
