@@ -1,27 +1,31 @@
-# Guía para compilar Crónicas de Hogwarts en APK (Android)
+# Cómo generar tu APK directo en GitHub (sin instalar Android Studio)
 
-El proyecto ya está configurado con **Capacitor** (`capacitor.config.ts`) y como **PWA instalable** (`vite-plugin-pwa` + íconos 192x192, 512x512 y maskable). Tienes dos formas rápidas de generar tu APK:
+El repositorio ya incluye el flujo automático en `.github/workflows/build-apk.yml`, configurado con **Capacitor**, **Node 24**, **Java 21**, el escudo de Hogwarts como ícono y compilación automática con Gradle.
 
-## Opción 1: APK nativo con Capacitor + Android Studio (Recomendado)
-1. Instala **Node.js** y **Android Studio** (con Android SDK) en tu PC.
-2. Descarga o clona este proyecto y ejecuta en la terminal:
-   ```bash
-   npm install
-   npm run build
-   npx cap add android
-   npx cap sync android
-   npx cap open android
-   ```
-3. En **Android Studio**, espera a que termine Gradle y ve a:
-   `Build > Build Bundle(s) / APK(s) > Build APK(s)`.
-4. También puedes generarlo directo por terminal dentro de la carpeta `android/`:
-   ```bash
-   cd android
-   ./gradlew assembleDebug
-   ```
-   Tu APK quedará en `android/app/build/outputs/apk/debug/app-debug.apk`.
+## Pasos para obtener tu APK
 
-## Opción 2: APK directo desde la web publicada (PWABuilder)
-1. Publica la app desde AI Studio (botón **Publish / Deploy**).
-2. Entra a **pwabuilder.com**, pega la URL publicada y elige **Package for Stores > Android**.
-3. Descarga el archivo `.apk` listo para instalar en cualquier celular Android.
+1. **Sube este proyecto a un repositorio en GitHub**
+   - Si estás en AI Studio, usa el botón de exportar/conectar a GitHub (o descarga el ZIP y súbelo a un repositorio nuevo en `github.com`).
+   - Asegúrate de que la carpeta oculta `.github/workflows/build-apk.yml` esté incluida en tu repositorio.
+
+2. **Ejecuta o revisa GitHub Actions**
+   - Entra a tu repositorio en GitHub y abre la pestaña **Actions** (en el menú superior).
+   - Verás el workflow **Compilar APK Android (Crónicas de Hogwarts)** corriendo automáticamente al hacer `push` a `main` o `master` (también puedes darle clic al botón **Run workflow** para lanzarlo manualmente).
+
+3. **Descarga e instala el APK**
+   - Cuando termine con palomita verde (tarda aprox. 2–3 minutos), entra a la ejecución.
+   - Baja hasta la sección **Artifacts** y descarga **`Cronicas-de-Hogwarts-APK`**.
+   - Descomprime el ZIP para sacar `app-debug.apk`, pásalo a tu celular Android y ábrelo para instalarlo.
+
+---
+
+## Opción alternativa (sin GitHub): Android Studio en PC
+Si prefieres compilar en tu propia PC con **Node.js 24+** y **Android Studio**:
+```bash
+npm install
+npm run build
+npx cap add android
+npx cap sync android
+npx cap open android
+```
+Luego en Android Studio: `Build > Build Bundle(s) / APK(s) > Build APK(s)`.
