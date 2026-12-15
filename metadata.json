@@ -1,0 +1,6 @@
+{
+  "name": "Crónicas de Hogwarts",
+  "description": "RPG de mundo abierto en pixel art estilo clásico ambientado en Hogwarts, con casas, NPCs, hechizos, duelos y misiones para PC y Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
